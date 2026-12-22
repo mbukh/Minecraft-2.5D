@@ -9,6 +9,8 @@ body {
     background: #cbf0ff;
     overflow: hidden;
     display: flex;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 #mapsContainer {
@@ -44,6 +46,7 @@ body {
     transform: translate3d(0em, 0em, 0em);
     width: 3.5em;
     height: 3.5em;
+    pointer-events: none;
     transition: all 1s cubic-bezier(0.22, 0.6, 0.39, 1.42);
 }
 .tile:hover {
@@ -71,7 +74,24 @@ body {
     image-rendering: pixelated;
     transition: height;
     transition-delay: 0s;
-    cursor: var(--cursor) 16 0, pointer;
+    cursor: var(--cursor);
+    --tile-top: 8%;
+}
+/* Mouse area without the transparent corners, they cover the blocks behind.
+   Kept apart from the image, clipping the image itself makes zoom slow */
+.tile > div::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    clip-path: polygon(
+        50% var(--tile-top),
+        100% calc(var(--tile-top) + 20%),
+        100% 81%,
+        50% 100%,
+        0 81%,
+        0 calc(var(--tile-top) + 20%)
+    );
 }
 .tile.hide > div,
 .tile.removed > div {
@@ -109,18 +129,22 @@ body {
 
 .tile > div.tile-1 {
     --tile-index: 1;
+    --tile-top: 13%;
 }
 
 .tile > div.tile-2 {
     --tile-index: 2;
+    --tile-top: 13%;
 }
 
 .tile > div.tile-3 {
     --tile-index: 3;
+    --tile-top: 13%;
 }
 
 .tile > div.tile-4 {
     --tile-index: 4;
+    --tile-top: 13%;
 }
 
 .tile > div.tile-5 {
@@ -129,6 +153,7 @@ body {
 
 .tile > div.tile-6 {
     --tile-index: 6;
+    --tile-top: 4%;
 }
 
 .tile > div.tile-7 {
@@ -137,10 +162,12 @@ body {
 
 .tile > div.tile-8 {
     --tile-index: 8;
+    --tile-top: 0%;
 }
 
 .tile > div.tile-9 {
     --tile-index: 9;
+    --tile-top: 5%;
 }
 
 .tile > div.tile-10 {
@@ -149,6 +176,9 @@ body {
 
 .tile > div.tile-11 {
     --tile-index: 11;
+}
+.tile > div.tile-11::after {
+    clip-path: inset(37% 34% 20% 34%);
 }
 
 .tile > div.tile-12 {
