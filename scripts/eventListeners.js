@@ -22,6 +22,8 @@ function activateTiles() {
     mapsContainer.addEventListener("click", handleTilesClicks);
 }
 
+let lastDigTime = 0;
+
 function handleTilesClicks(e) {
     // filter unwanted events
     if (!e.target.parentElement.matches(".tile")) return;
@@ -96,6 +98,10 @@ function handleTilesClicks(e) {
         const targetBlock = findBlockById(targetBlockId);
         // Check if a tool can destroy it
         if (targetBlock && currentTool.canDestroy.includes(targetBlock)) {
+            // A fast double-click digs only one block, not the one behind it
+            if (e.detail > 1 && e.timeStamp - lastDigTime < 200) return;
+            lastDigTime = e.timeStamp;
+
             // Remove the block
             tile.classList.add("hide");
             // Save data to the map
