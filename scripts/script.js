@@ -7,7 +7,7 @@ const mapsContainer = document.querySelector("#mapsContainer");
 const mapsWrapper = document.querySelector(".mapsWrapper");
 const toolsDiv = document.querySelector("#tools");
 const zoom = document.querySelector("h2 > span");
-const mapPosition = {};
+const mapPosition = { x: 0, y: 0 };
 const tileTemplate = document.querySelector("body>.tile").cloneNode(true);
 document.querySelector("body>.tile").remove(); // remove template
 const MAX_ZOOM = 4;
@@ -15,6 +15,7 @@ const MIN_ZOOM = 0.3;
 const GAP_X = 3.42;
 const GAP_Y = 3.41;
 const LAYERS_GAP = 2.6;
+const DRAG_THRESHOLD = 5; // px, a shorter move is still a click
 let screenReadyToDrag = false;
 let screenDragging = false;
 let currentTool = null;
@@ -123,10 +124,11 @@ const setMapPosition = (x, y) => {
     // const maxTilesWidth = Math.max(
     //     ...mapData.map((layer) => Math.max(...layer.map((row) => row.lengths)))
     // );
-    const maxTilesHeight = Math.max(...mapData.map((layer) => layer.length));
+    const maxTilesHeight = (mapSizeX + mapSizeY) / 2;
 
     const tile = document.querySelector(".tile");
-    const tableW = 0; //-(tile.offsetWidth * maxTilesWidth) / 3;
+    // A map that is not square leans to one side
+    const tableW = (tile.offsetWidth * (mapSizeY - mapSizeX)) / 3;
     const tableH = -(tile.offsetHeight * maxTilesHeight) / 3;
 
     mapsContainer.style.setProperty(
@@ -137,6 +139,11 @@ const setMapPosition = (x, y) => {
         "left",
         `${window.innerWidth / 2 + tableW + x}px`
     );
+    // Zoom around the middle of the island, not around its far corner
+    mapsContainer.style.setProperty(
+        "transform-origin",
+        `${-tableW}px ${-tableH}px`
+    );
 };
 
 // ===============================================================
@@ -146,7 +153,10 @@ function activateDragToMove() {
     var mapPos = {};
 
     // Move map by mouse
-    document.body.addEventListener("mousedown", (e) => {
+    // Listen on window, the body is only as high as the hint text
+    window.addEventListener("mousedown", (e) => {
+        if (screenReadyToDrag || toolsDiv.contains(e.target)) return;
+        screenDragging = false;
         mousePos.x = e.pageX;
         mousePos.y = e.pageY;
         mapPos.x = mapPosition.x;
@@ -154,25 +164,30 @@ function activateDragToMove() {
         screenReadyToDrag = true;
     });
 
-    document.body.addEventListener("mousemove", (e) => {
+    window.addEventListener("mousemove", (e) => {
+        // The button was released outside of the window
+        if (!e.buttons) screenReadyToDrag = false;
         if (screenReadyToDrag) {
             e.preventDefault();
+            const distance = Math.hypot(
+                e.pageX - mousePos.x,
+                e.pageY - mousePos.y
+            );
+            if (distance > DRAG_THRESHOLD) screenDragging = true;
             setMapPosition(
                 mapPos.x + (e.pageX - mousePos.x),
                 mapPos.y + (e.pageY - mousePos.y)
             );
-            setTimeout(() => (screenDragging = true), 100);
         }
     });
     // Cancel map move on mouse up
-    document.body.addEventListener("mouseup", (e) => {
+    window.addEventListener("mouseup", (e) => {
         screenReadyToDrag = false;
-        setTimeout(() => (screenDragging = false), 100);
     });
 
     // scaling
     // from https://codepen.io/iwillwen/pen/PMNjBW?html-preprocessor=none
-    let scale = 1;
+    let scale = Number(getComputedStyle(mapsContainer).scale);
     let scaleTimeOut;
     let deltaY = 0;
     // A delay is created before changes are made
@@ -234,8 +249,8 @@ function init() {
     // setInterval(func, 5000);
 }
 
-// Centralize the map on load
-setTimeout(() => setMapPosition(0, 0), 200);
+// Centralize the map on load, before it is first painted
+setMapPosition(0, 0);
 
 // Activate all tools and tiles
 activateTools();

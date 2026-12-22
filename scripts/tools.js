@@ -56,10 +56,12 @@ const tools = {
 // functions
 
 function handleToolsClicks(e) {
-    const tool = e.target;
+    const tool = e.target.closest(".tool");
+    // Gaps and borders of the panel are not tools
+    if (!tool) return;
     const image = `../assets/cursors/${tool.id}.png`;
     const toolName = tool.id;
-    document.body.style.setProperty("--cursor", `url(${image})`);
+    document.body.style.setProperty("--cursor", `url(${image}) 16 0, pointer`);
     Array.from(toolsDiv.children).forEach((tool) =>
         tool.classList.remove("active")
     );

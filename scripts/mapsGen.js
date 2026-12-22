@@ -46,8 +46,8 @@ function generateHeights(targetMap, { seed = 1, groundLevel = 6 }) {
         for (let x = 0; x < rows; x++) {
             // gen noise map
             const noiseNumber = noise.perlin2(
-                (y / 4) * scale + 0.1, //+ Math.random(),
-                (x / 4) * scale + 0.1 //+ Math.random()
+                (x / 4) * scale + 0.1, //+ Math.random(),
+                (y / 4) * scale + 0.1 //+ Math.random()
             );
             // save noise map
             let res = noiseNumber;
@@ -59,7 +59,7 @@ function generateHeights(targetMap, { seed = 1, groundLevel = 6 }) {
             res = (res + trigProduct(ny, nx) * 20) / 2 - 9 + groundLevel;
             res = Math.max(0, Math.min(res, 10));
             res = Math.floor(mapToRange(0, 10, 1, tilesCount - 2, res)); // -2 to restrict from lava and flower
-            heightsMap[x][y] = res;
+            heightsMap[y][x] = res;
         }
     }
     // console.table(heightsMap);
